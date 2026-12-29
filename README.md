@@ -5,6 +5,10 @@
 <h1 align="center">Awake</h1>
 
 <p align="center">
+  <a href="https://github.com/kern/awake/actions/workflows/ci.yml"><img src="https://github.com/kern/awake/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
+
+<p align="center">
   A menu bar switch that keeps your MacBook running, even with the lid closed.
 </p>
 
@@ -107,6 +111,7 @@ This removes the app and its sudo rule.
 
 ```sh
 make         # build build/Awake.app
+make test    # run the tests, using a fake pmset
 make clean   # remove build output
 ```
 
@@ -115,6 +120,7 @@ make clean   # remove build output
 | `Sources/AwakeApp.swift` | Menu bar item and panel |
 | `Sources/AwakeModel.swift` | On/off state, lid, monitor and battery events |
 | `Sources/SleepLock.swift` | Sleep setting, admin setup and crash cleanup |
+| `Sources/Rules.swift` | Battery and virtual display decisions |
 | `Sources/VirtualDisplay.swift` | Virtual display for lid-closed use |
 | `Sources/PanelView.swift` | Settings panel |
 | `Sources/EyeIcon.swift` | Menu bar and app icon artwork |

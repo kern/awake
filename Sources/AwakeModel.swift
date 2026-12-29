@@ -5,8 +5,6 @@ import ServiceManagement
 
 @MainActor
 final class AwakeModel: ObservableObject {
-    static let batteryFloor = 10
-
     @Published private(set) var isOn = false
     @Published private(set) var message: String?
     @Published private(set) var screenLocks = false
@@ -40,7 +38,7 @@ final class AwakeModel: ObservableObject {
     func toggle() { isOn ? turnOff() : turnOn(allowPrompt: true) }
 
     private func turnOn(allowPrompt: Bool) {
-        if stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, level <= Self.batteryFloor {
+        if stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Rules.isBatteryLow(level) {
             message = "Battery is at \(level)%. Plug in to turn Awake on."
             return
         }
@@ -90,7 +88,8 @@ final class AwakeModel: ObservableObject {
         let lidClosed = SleepLock.isLidClosed
         if !lidClosed, let size = VirtualDisplay.builtInSize { panelSize = size }
 
-        let wanted = isOn && lidClosed && !VirtualDisplay.hasExternalDisplay
+        let wanted = Rules.needsVirtualDisplay(isOn: isOn, lidClosed: lidClosed,
+                                               hasExternalDisplay: VirtualDisplay.hasExternalDisplay)
         if wanted, virtualDisplay == nil {
             virtualDisplay = VirtualDisplay(size: panelSize)
             displayAssertion = Self.assert(kIOPMAssertPreventUserIdleDisplaySleep)
@@ -147,7 +146,7 @@ final class AwakeModel: ObservableObject {
     }
 
     private func checkBattery() {
-        guard isOn, stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, level <= Self.batteryFloor else { return }
+        guard isOn, stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Rules.isBatteryLow(level) else { return }
         turnOff(reason: "Turned off because the battery reached \(level)%.")
     }
 

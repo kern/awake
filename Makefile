@@ -1,7 +1,7 @@
 APP := build/Awake.app
 SOURCES := $(wildcard Sources/*.swift)
 
-.PHONY: build install uninstall clean
+.PHONY: build test install uninstall clean
 build: $(APP)
 
 $(APP): $(SOURCES) Sources/PrivateDisplay.h Resources/Info.plist build/Awake.icns Makefile
@@ -18,6 +18,12 @@ build/Awake.icns: Sources/EyeIcon.swift scripts/main.swift
 	swiftc $^ -o build/make-icon
 	build/make-icon build/Awake.iconset
 	iconutil -c icns build/Awake.iconset -o $@
+
+# Uses a fake pmset, so your real sleep setting is never touched.
+test:
+	mkdir -p build
+	swiftc -swift-version 5 Sources/SleepLock.swift Sources/Rules.swift Tests/main.swift -o build/tests
+	build/tests
 
 install: build
 	-pkill -x Awake && sleep 1

@@ -17,7 +17,19 @@ final class SleepLock {
         }
     }
 
+    /// How to reach the system. Tests swap in a fake so they never touch real sleep settings.
+    struct System {
+        /// Shell command that sets the flag, given 1 or 0 as its last argument.
+        var command = "/usr/bin/sudo -n \(SleepLock.pmset)"
+        var isSleepDisabled: () -> Bool = { SleepLock.isSleepDisabled }
+        var installRule: () throws -> Void = SleepLock.installRule
+    }
+
     private static let pmset = "/usr/bin/pmset -a disablesleep"
+    private let system: System
+
+    init(system: System = System()) { self.system = system }
+    deinit { try? release() }
 
     /// Holds the write end of a pipe to a shell that re-enables sleep on EOF. The pipe
     /// closes even if Awake crashes or is force-quit, so the setting never outlives us.
@@ -33,7 +45,7 @@ final class SleepLock {
         if disableSleep() { return }
         do {
             guard allowPrompt else { throw Failure.needsSetup }
-            try Self.installRule()
+            try system.installRule()
             guard disableSleep() else { throw Failure.setup("macOS did not accept the setting.") }
         } catch {
             try? release()
@@ -46,17 +58,17 @@ final class SleepLock {
         guardian = nil
         try? pipe.fileHandleForWriting.close()
         process.waitUntilExit()
-        if Self.isSleepDisabled { throw Failure.stuck }
+        if system.isSleepDisabled() { throw Failure.stuck }
     }
 
     private func disableSleep() -> Bool {
-        Shell.run("/bin/sh", ["-c", "/usr/bin/sudo -n \(Self.pmset) 1"]).status == 0 && Self.isSleepDisabled
+        Shell.run("/bin/sh", ["-c", "\(system.command) 1"]).status == 0 && system.isSleepDisabled()
     }
 
     private func startGuardian() throws {
         let process = Process(), pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", "trap '' HUP INT TERM; /bin/cat >/dev/null; /usr/bin/sudo -n \(Self.pmset) 0"]
+        process.arguments = ["-c", "trap '' HUP INT TERM; /bin/cat >/dev/null; \(system.command) 0"]
         process.standardInput = pipe
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
@@ -64,18 +76,23 @@ final class SleepLock {
         guardian = (process, pipe)
     }
 
-    private static func installRule() throws {
-        let rule = "#\(getuid()) ALL=(root) NOPASSWD: \(pmset) 0, \(pmset) 1"
+    static var sudoRule: String { "#\(getuid()) ALL=(root) NOPASSWD: \(pmset) 0, \(pmset) 1" }
+
+    /// AppleScript that asks for an admin password and installs the rule.
+    static var installScript: String {
         // Validate before installing: a malformed sudoers file would break sudo.
         let script = """
-        set -e; t=$(/usr/bin/mktemp); echo '\(rule)' > $t; /usr/sbin/visudo -cf $t >/dev/null; \
+        set -e; t=$(/usr/bin/mktemp); echo '\(sudoRule)' > $t; /usr/sbin/visudo -cf $t >/dev/null; \
         /bin/mkdir -p /etc/sudoers.d; /usr/bin/install -m 440 -o root -g wheel $t /etc/sudoers.d/awake; /bin/rm -f $t
         """
-        let source = """
+        return """
         do shell script "\(script)" with prompt "Awake needs permission to turn system sleep on and off. You'll only be asked once." with administrator privileges
         """
+    }
+
+    private static func installRule() throws {
         var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
+        NSAppleScript(source: installScript)?.executeAndReturnError(&error)
         if let error {
             if error[NSAppleScript.errorNumber] as? Int == -128 { throw Failure.cancelled }
             throw Failure.setup(error[NSAppleScript.errorMessage] as? String ?? "unknown error")
