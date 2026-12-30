@@ -12,6 +12,10 @@
   A menu bar switch that keeps your MacBook running, even with the lid closed.
 </p>
 
+<p align="center">
+  <img src="docs/panel.png" width="342" alt="Awake's panel, with switches for keeping the Mac awake, opening at login and low battery">
+</p>
+
 Click the eye and your Mac stays up: agents, downloads, builds and network connections keep going while the screen turns off. Click again and it sleeps normally.
 
 - **Works with the lid closed**, on battery or power, with no monitor attached.
@@ -120,11 +124,20 @@ make clean   # remove build output
 | `Sources/AwakeApp.swift` | Menu bar item and panel |
 | `Sources/AwakeModel.swift` | On/off state, lid, monitor and battery events |
 | `Sources/SleepLock.swift` | Sleep setting, admin setup and crash cleanup |
-| `Sources/Rules.swift` | Battery and virtual display decisions |
+| `Sources/Policy.swift` | Battery and virtual display decisions |
 | `Sources/VirtualDisplay.swift` | Virtual display for lid-closed use |
 | `Sources/PanelView.swift` | Settings panel |
 | `Sources/EyeIcon.swift` | Menu bar and app icon artwork |
-| `scripts/main.swift` | Generates the app icon |
+| `scripts/make-icon/main.swift` | Generates the app icon |
+
+## See also
+
+Awake is one of three menu bar switches that look and work alike:
+
+| App | What it does |
+| --- | --- |
+| [Alight](https://github.com/kern/alight) | Turns Elgato lights on when your camera does |
+| [Abuzz](https://github.com/kern/abuzz) | Keeps your speakers from falling asleep |
 
 ## License
 

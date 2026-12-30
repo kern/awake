@@ -38,7 +38,7 @@ final class AwakeModel: ObservableObject {
     func toggle() { isOn ? turnOff() : turnOn(allowPrompt: true) }
 
     private func turnOn(allowPrompt: Bool) {
-        if stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Rules.isBatteryLow(level) {
+        if stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Policy.isBatteryLow(level) {
             message = "Battery is at \(level)%. Plug in to turn Awake on."
             return
         }
@@ -88,7 +88,7 @@ final class AwakeModel: ObservableObject {
         let lidClosed = SleepLock.isLidClosed
         if !lidClosed, let size = VirtualDisplay.builtInSize { panelSize = size }
 
-        let wanted = Rules.needsVirtualDisplay(isOn: isOn, lidClosed: lidClosed,
+        let wanted = Policy.needsVirtualDisplay(isOn: isOn, lidClosed: lidClosed,
                                                hasExternalDisplay: VirtualDisplay.hasExternalDisplay)
         if wanted, virtualDisplay == nil {
             virtualDisplay = VirtualDisplay(size: panelSize)
@@ -146,7 +146,7 @@ final class AwakeModel: ObservableObject {
     }
 
     private func checkBattery() {
-        guard isOn, stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Rules.isBatteryLow(level) else { return }
+        guard isOn, stopsOnLowBattery, let level = Self.batteryLevelIfUnplugged, Policy.isBatteryLow(level) else { return }
         turnOff(reason: "Turned off because the battery reached \(level)%.")
     }
 

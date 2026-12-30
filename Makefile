@@ -13,7 +13,7 @@ $(APP): $(SOURCES) Sources/PrivateDisplay.h Resources/Info.plist build/Awake.icn
 	cp build/Awake.icns $(APP)/Contents/Resources/
 	codesign --force --sign - $(APP)
 
-build/Awake.icns: Sources/EyeIcon.swift scripts/main.swift
+build/Awake.icns: Sources/EyeIcon.swift scripts/make-icon/main.swift
 	mkdir -p build
 	swiftc $^ -o build/make-icon
 	build/make-icon build/Awake.iconset
@@ -22,7 +22,7 @@ build/Awake.icns: Sources/EyeIcon.swift scripts/main.swift
 # Uses a fake pmset, so your real sleep setting is never touched.
 test:
 	mkdir -p build
-	swiftc -swift-version 5 Sources/SleepLock.swift Sources/Rules.swift Tests/main.swift -o build/tests
+	swiftc -swift-version 5 Sources/SleepLock.swift Sources/Policy.swift Tests/main.swift -o build/tests
 	build/tests
 
 install: build

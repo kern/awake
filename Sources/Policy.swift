@@ -1,5 +1,5 @@
 /// Decisions kept free of system calls, so they can be tested.
-enum Rules {
+enum Policy {
     static let batteryFloor = 10
 
     static func isBatteryLow(_ level: Int) -> Bool { level <= batteryFloor }

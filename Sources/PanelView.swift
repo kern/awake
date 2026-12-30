@@ -26,7 +26,7 @@ struct PanelView: View {
             Divider()
 
             row("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: model.setOpensAtLogin))
-            row("Turn off at \(Rules.batteryFloor)% battery", isOn: $model.stopsOnLowBattery)
+            row("Turn off at \(Policy.batteryFloor)% battery", isOn: $model.stopsOnLowBattery)
 
             Divider()
 

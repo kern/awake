@@ -181,13 +181,13 @@ check(allowed.map { "/usr/bin/sudo -n " + $0 } == ["\(command) 0", "\(command) 1
 var compileError: NSDictionary?
 check(NSAppleScript(source: SleepLock.installScript)?.compileAndReturnError(&compileError) == true, "rule: the admin prompt script compiles")
 
-// MARK: Rules
+// MARK: Policy
 
-check(Rules.isBatteryLow(10) && !Rules.isBatteryLow(11), "battery: low at 10% and below")
-check(Rules.needsVirtualDisplay(isOn: true, lidClosed: true, hasExternalDisplay: false), "display: virtual one with the lid shut")
-check(!Rules.needsVirtualDisplay(isOn: true, lidClosed: true, hasExternalDisplay: true), "display: none with a monitor attached")
-check(!Rules.needsVirtualDisplay(isOn: true, lidClosed: false, hasExternalDisplay: false), "display: none with the lid open")
-check(!Rules.needsVirtualDisplay(isOn: false, lidClosed: true, hasExternalDisplay: false), "display: none while Awake is off")
+check(Policy.isBatteryLow(10) && !Policy.isBatteryLow(11), "battery: low at 10% and below")
+check(Policy.needsVirtualDisplay(isOn: true, lidClosed: true, hasExternalDisplay: false), "display: virtual one with the lid shut")
+check(!Policy.needsVirtualDisplay(isOn: true, lidClosed: true, hasExternalDisplay: true), "display: none with a monitor attached")
+check(!Policy.needsVirtualDisplay(isOn: true, lidClosed: false, hasExternalDisplay: false), "display: none with the lid open")
+check(!Policy.needsVirtualDisplay(isOn: false, lidClosed: true, hasExternalDisplay: false), "display: none while Awake is off")
 
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)
