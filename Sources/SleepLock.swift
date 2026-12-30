@@ -58,11 +58,21 @@ final class SleepLock {
         guardian = nil
         try? pipe.fileHandleForWriting.close()
         process.waitUntilExit()
-        if system.isSleepDisabled() { throw Failure.stuck }
+        guard waitUntilSleepIs(disabled: false) else { throw Failure.stuck }
     }
 
     private func disableSleep() -> Bool {
-        Shell.run("/bin/sh", ["-c", "\(system.command) 1"]).status == 0 && system.isSleepDisabled()
+        Shell.run("/bin/sh", ["-c", "\(system.command) 1"]).status == 0 && waitUntilSleepIs(disabled: true)
+    }
+
+    /// pmset returns a few milliseconds before macOS applies the setting.
+    private func waitUntilSleepIs(disabled: Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(1)
+        while system.isSleepDisabled() != disabled {
+            if Date() >= deadline { return false }
+            usleep(5_000)
+        }
+        return true
     }
 
     private func startGuardian() throws {

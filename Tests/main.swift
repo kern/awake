@@ -18,6 +18,7 @@ struct FakeMac {
         [ -e denied ] && exit 1
         [ -e ignored ] && exit 0
         [ "$1" = 0 ] && [ -e stuck ] && exit 1
+        [ -e slow ] && { (/bin/sleep 0.2; echo "$1" > flag) >/dev/null 2>&1 & exit 0; }
         echo "$1" > flag
         """
         try script.write(to: folder.appendingPathComponent("pmset"), atomically: true, encoding: .utf8)
@@ -31,7 +32,8 @@ struct FakeMac {
     var isSleepDisabled: Bool { read("flag") == "1\n" }
     var calls: [String] { read("calls").split(separator: "\n").map(String.init) }
 
-    /// Faults: "denied" (no sudo rule), "ignored" (accepted, no effect), "stuck" (can't restore).
+    /// Faults: "denied" (no sudo rule), "ignored" (accepted, no effect), "stuck" (can't restore),
+    /// "slow" (takes effect a moment after the command returns, as the real one does).
     func set(_ fault: String, _ on: Bool = true) {
         let url = folder.appendingPathComponent(fault)
         if on { try! Data().write(to: url) } else { try? FileManager.default.removeItem(at: url) }
@@ -93,6 +95,13 @@ try withMac { mac in
     try lock.engage(allowPrompt: false)
     check(mac.isSleepDisabled, "on: works again after turning off")
     try lock.release()
+}
+
+try withMac { mac in
+    mac.set("slow")
+    let lock = mac.lock()
+    check(error { try lock.engage(allowPrompt: false) } == nil && mac.isSleepDisabled, "on: waits for the setting to take effect")
+    check(error { try lock.release() } == nil && !mac.isSleepDisabled, "off: waits for the setting to take effect")
 }
 
 // MARK: Setup
