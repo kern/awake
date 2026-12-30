@@ -132,12 +132,14 @@ make clean   # remove build output
 
 ## See also
 
-Awake is one of three menu bar switches that look and work alike:
+Awake is one of three menu bar switches made for [@kern](https://github.com/kern)'s home desk setup. They look and work alike:
 
 | App | What it does |
 | --- | --- |
 | [Alight](https://github.com/kern/alight) | Turns Elgato lights on when your camera does |
 | [Abuzz](https://github.com/kern/abuzz) | Keeps your speakers from falling asleep |
+
+The rest of the setup is in [@kern's dotfiles](https://github.com/kern/dotfiles).
 
 ## License
 
